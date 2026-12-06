@@ -6,7 +6,7 @@
 //! because the dictionary was found by scanning the object map, which follows
 //! HashMap order.
 
-use acadrust::objects::{DictionaryWithDefault, ObjectType, PlaceHolder};
+use acadrust::objects::{Dictionary, DictionaryWithDefault, ObjectType, PlaceHolder};
 use acadrust::types::DxfVersion;
 use acadrust::{CadDocument, DxfReader, DxfWriter, Handle};
 use std::io::Cursor;
@@ -105,5 +105,77 @@ fn without_a_stray_the_normal_is_written_as_before() {
     for version in VERSIONS {
         let (handle, normal, _) = written_layer_plot_style(version, false);
         assert_eq!(handle, normal, "{version:?}");
+    }
+}
+
+#[test]
+fn the_stray_dictionary_never_becomes_the_layer_plot_style() {
+    // Whatever the plot style table looks like — the NOD entry is gone, or
+    // the entry is there but the dictionary is plain, the way the report's
+    // file stores it — the stray dictionary's Normal record stays outside
+    // the layers' 390: the record does not live in the plot style table.
+    for version in [DxfVersion::AC1015, DxfVersion::AC1021, DxfVersion::AC1032] {
+        let (mut doc, _, _) = doc_with_stray_default_dict(version, true);
+        let nod_handle = doc.header.named_objects_dict_handle;
+        let plot_handle = doc.header.acad_plotstylename_dict_handle;
+
+        // The NOD lists no ACAD_PLOTSTYLENAME at all.
+        match doc.objects.get_mut(&nod_handle) {
+            Some(ObjectType::Dictionary(nod)) => nod.remove("ACAD_PLOTSTYLENAME"),
+            other => panic!("new document: {other:?}"),
+        };
+        let dxf = DxfWriter::new(&doc).write_to_vec().expect("write dxf");
+        let back = DxfReader::from_reader(Cursor::new(dxf))
+            .expect("open written dxf")
+            .read()
+            .expect("read written dxf");
+        let layer = back
+            .layers
+            .iter()
+            .find(|layer| layer.name == "0")
+            .expect("layer 0");
+        assert!(
+            layer.plotstyle_handle.is_null(),
+            "{version:?}: no plot style table, no 390"
+        );
+
+        // The NOD lists ACAD_PLOTSTYLENAME, but the dictionary is a plain
+        // one carrying the same entries.
+        let (entries, owner, normal) = match doc.objects.get(&plot_handle) {
+            Some(ObjectType::DictionaryWithDefault(dict)) => (
+                dict.entries.clone(),
+                dict.owner,
+                dict.entries
+                    .iter()
+                    .find(|(name, _)| name == "Normal")
+                    .map(|(_, handle)| *handle)
+                    .expect("Normal entry"),
+            ),
+            other => panic!("new document: {other:?}"),
+        };
+        let mut plain = Dictionary::new();
+        plain.handle = plot_handle;
+        plain.owner = owner;
+        plain.entries = entries;
+        doc.objects
+            .insert(plot_handle, ObjectType::Dictionary(plain));
+        assert!(matches!(
+            doc.objects.get(&normal),
+            Some(ObjectType::PlaceHolder(_))
+        ));
+        let dxf = DxfWriter::new(&doc).write_to_vec().expect("write dxf");
+        let back = DxfReader::from_reader(Cursor::new(dxf))
+            .expect("open written dxf")
+            .read()
+            .expect("read written dxf");
+        let layer = back
+            .layers
+            .iter()
+            .find(|layer| layer.name == "0")
+            .expect("layer 0");
+        assert!(
+            layer.plotstyle_handle.is_null(),
+            "{version:?}: a plain dictionary has no default record to point at"
+        );
     }
 }
