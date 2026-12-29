@@ -10,7 +10,7 @@ pub(super) fn explode_leader(leader: &Leader) -> Vec<EntityType> {
 pub(crate) fn leader_hook_size(leader: &Leader, style: Option<&DimStyle>) -> f64 {
     match style {
         Some(style) => {
-            let overridden = style.with_overrides(&leader.common.extended_data());
+            let overridden = style.with_overrides(leader.common.extended_data());
             let style = overridden.as_ref().unwrap_or(style);
             (style.dimasz * dimension_scale(style)).abs()
         }

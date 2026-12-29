@@ -276,7 +276,7 @@ fn a_dimension_keeps_its_material_beside_a_linetype_override() {
             .dim_styles
             .get("Standard")
             .expect("the Standard dimension style")
-            .with_overrides(&entity.common().extended_data())
+            .with_overrides(entity.common().extended_data())
             .expect("the overrides of the dimension");
         assert_eq!(
             style.dimltex2_handle, linetype,

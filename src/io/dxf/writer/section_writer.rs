@@ -2540,7 +2540,7 @@ impl<'a, W: DxfStreamWriter> SectionWriter<'a, W> {
         if !block_record.description.is_empty() {
             self.writer.write_string(4, &block_record.description)?;
         }
-        self.write_xdata(&common.extended_data())?;
+        self.write_xdata(common.extended_data())?;
 
         // Write entities inside block definition:
         // - Model space entities go to ENTITIES section (not here)
@@ -4300,7 +4300,7 @@ impl<'a, W: DxfStreamWriter> SectionWriter<'a, W> {
         // Write reactor group (filter out reactors pointing to non-existent objects)
         if !common.reactors().is_empty() {
             let valid_reactors: Cow<'_, [Handle]> = if self.valid_handles.is_empty() {
-                Cow::Borrowed(&common.reactors())
+                Cow::Borrowed(common.reactors())
             } else {
                 Cow::Owned(
                     common
@@ -4329,7 +4329,7 @@ impl<'a, W: DxfStreamWriter> SectionWriter<'a, W> {
 
         self.writer.write_string(8, &common.layer)?;
 
-        if let Some(graphics) = common.graphic_data().as_deref() {
+        if let Some(graphics) = common.graphic_data() {
             if self.dxf_version >= DxfVersion::AC1024 {
                 self.writer.write_i64(160, graphics.len() as i64)?;
             } else {
@@ -4512,7 +4512,7 @@ impl<'a, W: DxfStreamWriter> SectionWriter<'a, W> {
             )?;
             // Unknown entities bypass the shared XDATA wrapper because their
             // saved DXF groups may already contain it. This new proxy does not.
-            self.write_xdata(&entity.common.extended_data())
+            self.write_xdata(entity.common.extended_data())
         }
     }
 
@@ -4694,7 +4694,7 @@ impl<'a, W: DxfStreamWriter> SectionWriter<'a, W> {
         self.writer.write_i16(70, flags)?;
 
         // XDATA precedes the child VERTEX/SEQEND records.
-        self.write_xdata(&polyline.common.extended_data())?;
+        self.write_xdata(polyline.common.extended_data())?;
 
         // VERTEX and SEQEND are owned by the polyline entity
         let polyline_handle = polyline.common.handle;
@@ -4769,7 +4769,7 @@ impl<'a, W: DxfStreamWriter> SectionWriter<'a, W> {
         self.write_normal(polyline.normal)?;
 
         // XDATA precedes the child VERTEX/SEQEND records.
-        self.write_xdata(&polyline.common.extended_data())?;
+        self.write_xdata(polyline.common.extended_data())?;
 
         // VERTEX and SEQEND are owned by the polyline entity
         let polyline_handle = polyline.common.handle;
@@ -4889,7 +4889,7 @@ impl<'a, W: DxfStreamWriter> SectionWriter<'a, W> {
 
         // XDATA precedes the child records in the legacy form; LWPOLYLINE has
         // no child records, so it goes at the end of the entity's own codes.
-        self.write_xdata(&polyline.common.extended_data())?;
+        self.write_xdata(polyline.common.extended_data())?;
         Ok(())
     }
 
@@ -5069,7 +5069,7 @@ impl<'a, W: DxfStreamWriter> SectionWriter<'a, W> {
     fn mtext_column_xdata(&self, mtext: &MText) -> Option<ExtendedDataRecord> {
         if self.dxf_version < DxfVersion::AC1021
             || self.dxf_version >= DxfVersion::AC1032
-            || MTextColumnData::in_acad_xdata(&mtext.common.extended_data())
+            || MTextColumnData::in_acad_xdata(mtext.common.extended_data())
         {
             return None;
         }
@@ -5859,7 +5859,7 @@ impl<'a, W: DxfStreamWriter> SectionWriter<'a, W> {
         }
 
         // XDATA precedes the child ATTRIB/SEQEND records.
-        self.write_xdata(&insert.common.extended_data())?;
+        self.write_xdata(insert.common.extended_data())?;
 
         // Write the sequence even if only its terminator remains
         if insert.has_attribute_sequence() {
@@ -5959,7 +5959,7 @@ impl<'a, W: DxfStreamWriter> SectionWriter<'a, W> {
         }
 
         // XDATA precedes the child VERTEX/SEQEND records.
-        self.write_xdata(&polyline.common.extended_data())?;
+        self.write_xdata(polyline.common.extended_data())?;
 
         // Write vertices with proper subclass markers
         let polyline_handle = polyline.handle();
@@ -6450,7 +6450,7 @@ impl<'a, W: DxfStreamWriter> SectionWriter<'a, W> {
         }
 
         // XDATA precedes the parent INSERT's child SEQEND record.
-        self.write_xdata(&attrib.common.extended_data())?;
+        self.write_xdata(attrib.common.extended_data())?;
 
         Ok(())
     }
@@ -6466,7 +6466,7 @@ impl<'a, W: DxfStreamWriter> SectionWriter<'a, W> {
         {
             Some(style) => {
                 let style = style
-                    .with_overrides(&leader.common.extended_data())
+                    .with_overrides(leader.common.extended_data())
                     .unwrap_or_else(|| style.clone());
                 let scale = if style.dimscale.is_finite() && style.dimscale != 0.0 {
                     style.dimscale.abs()
@@ -10666,7 +10666,7 @@ impl<'a, W: DxfStreamWriter> SectionWriter<'a, W> {
             };
             let handle = entity.common.handle;
             if data.raw_dxf_codes.is_some()
-                || entity.common.graphic_data().as_deref().is_some_and(|g| !g.is_empty())
+                || entity.common.graphic_data().is_some_and(|g| !g.is_empty())
                 || !set.contains(&handle)
             {
                 continue;
@@ -13048,7 +13048,7 @@ impl<'a, W: DxfStreamWriter> SectionWriter<'a, W> {
         self.writer.write_i16(72, mesh.face_count() as i16)?;
 
         // XDATA precedes the child VERTEX/SEQEND records.
-        self.write_xdata(&mesh.common.extended_data())?;
+        self.write_xdata(mesh.common.extended_data())?;
 
         // Write vertices with proper subclass markers
         for vertex in mesh.vertices.iter() {
@@ -13374,7 +13374,7 @@ impl<'a, W: DxfStreamWriter> SectionWriter<'a, W> {
         }
 
         // XDATA precedes the child VERTEX/SEQEND records.
-        self.write_xdata(&mesh.common.extended_data())?;
+        self.write_xdata(mesh.common.extended_data())?;
 
         // VERTEX and SEQEND are owned by the mesh entity
         let mesh_handle = mesh.common.handle;
@@ -13396,7 +13396,7 @@ impl<'a, W: DxfStreamWriter> SectionWriter<'a, W> {
             if vertex.flags != 0 {
                 self.writer.write_i16(70, vertex.flags)?;
             }
-            self.write_xdata(&common.extended_data())?;
+            self.write_xdata(common.extended_data())?;
         }
 
         // Write SEQEND
@@ -13724,6 +13724,5 @@ fn aec_written_as_proxy(entity: &EntityType) -> bool {
     data.raw_dxf_codes.is_none()
         && e.common
             .graphic_data()
-            .as_deref()
             .is_some_and(|graphics| !graphics.is_empty())
 }

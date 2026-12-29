@@ -657,7 +657,7 @@ impl Clone for EntityCommon {
                 .extras
                 .as_ref()
                 .filter(|extras| !extras.is_empty())
-                .map(|extras| extras.clone()),
+                .cloned(),
             raw_record: None,
         }
     }
@@ -764,12 +764,12 @@ impl EntityCommon {
 
     /// DWG linetype handle, as read from the file.
     pub fn linetype_handle(&self) -> Option<Handle> {
-        self.extras.as_ref().and_then(|e| e.linetype_handle)
+        self.extras.as_ref()?.linetype_handle
     }
 
     /// Named/color-book identity from DXF group code 430.
     pub fn color_name(&self) -> Option<&str> {
-        self.extras.as_ref().and_then(|e| e.color_name.as_deref())
+        self.extras.as_ref()?.color_name.as_deref()
     }
 
     /// Extended data (XDATA)
@@ -781,17 +781,13 @@ impl EntityCommon {
 
     /// Raw entity graphic data bytes (stored for DWG round-trip; None otherwise).
     pub fn graphic_data(&self) -> Option<&[u8]> {
-        self.extras
-            .as_ref()
-            .and_then(|e| e.graphic_data.as_deref())
+        self.extras.as_ref()?.graphic_data.as_deref()
     }
 
     /// Take the raw graphic bytes out of the entity: the writer that emits them
     /// elsewhere (in the proxy data) calls this before writing the common data.
     pub fn take_graphic_data(&mut self) -> Option<Vec<u8>> {
-        self.extras
-            .as_deref_mut()
-            .and_then(|extras| extras.graphic_data.take())
+        self.extras.as_deref_mut()?.graphic_data.take()
     }
 
     /// Reactor handles — objects attached as reactors ({ACAD_REACTORS})
@@ -803,27 +799,27 @@ impl EntityCommon {
 
     /// Extended dictionary handle ({ACAD_XDICTIONARY}) — hard-owner handle to a Dictionary
     pub fn xdictionary_handle(&self) -> Option<Handle> {
-        self.extras.as_ref().and_then(|e| e.xdictionary_handle)
+        self.extras.as_ref()?.xdictionary_handle
     }
 
     /// AcDbColor object handle for a color-book color — R2004+.
     pub fn color_book_handle(&self) -> Option<Handle> {
-        self.extras.as_ref().and_then(|e| e.color_book_handle)
+        self.extras.as_ref()?.color_book_handle
     }
 
     /// Full visual-style override handle — R2010+; DXF code 348.
     pub fn full_visual_style_handle(&self) -> Option<Handle> {
-        self.extras.as_ref().and_then(|e| e.full_visual_style_handle)
+        self.extras.as_ref()?.full_visual_style_handle
     }
 
     /// Face visual-style override handle — R2010+.
     pub fn face_visual_style_handle(&self) -> Option<Handle> {
-        self.extras.as_ref().and_then(|e| e.face_visual_style_handle)
+        self.extras.as_ref()?.face_visual_style_handle
     }
 
     /// Edge visual-style override handle — R2010+.
     pub fn edge_visual_style_handle(&self) -> Option<Handle> {
-        self.extras.as_ref().and_then(|e| e.edge_visual_style_handle)
+        self.extras.as_ref()?.edge_visual_style_handle
     }
 
     /// Material flags (BB: 00=bylayer, 01=byblock, 10=reserved, 11=handle) — R2007+
@@ -833,7 +829,7 @@ impl EntityCommon {
 
     /// Material handle (only valid when material_flags == 0b11) — R2007+; DXF code 347.
     pub fn material_handle(&self) -> Option<Handle> {
-        self.extras.as_ref().and_then(|e| e.material_handle)
+        self.extras.as_ref()?.material_handle
     }
 
     /// Shadow flags (RC) — R2007+
@@ -848,12 +844,12 @@ impl EntityCommon {
 
     /// Plotstyle handle (only valid when plotstyle_flags == 0b11) — R2000+
     pub fn plotstyle_handle(&self) -> Option<Handle> {
-        self.extras.as_ref().and_then(|e| e.plotstyle_handle)
+        self.extras.as_ref()?.plotstyle_handle
     }
 
     /// Native AC1009 viewport references retained across edits and DWG writes.
     pub fn r12_metadata(&self) -> Option<&R12EntityMetadata> {
-        self.extras.as_ref().and_then(|e| e.r12_metadata.as_ref())
+        self.extras.as_ref()?.r12_metadata.as_ref()
     }
 
     /// R2013+ `has_ds_data` bit (see [`EntityExtras::has_ds_data`]).
@@ -1260,7 +1256,8 @@ mod storage_data_tests {
         assert_eq!(cleared, bare, "cleared extras equal no extras");
         assert_eq!(cleared.clone(), bare, "and so does a copy of it");
         let mut allocated_empty = EntityCommon::new();
-        let _ = allocated_empty.extras_mut();
+        let allocated: &mut EntityExtras = allocated_empty.extras_mut();
+        assert!(allocated.is_empty(), "a fresh block holds no field");
         assert_eq!(
             allocated_empty, bare,
             "a block that was allocated and left at defaults is no block"

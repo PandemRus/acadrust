@@ -120,7 +120,7 @@ fn assert_attributes(document: &CadDocument) {
                 insert.block_name
             );
             assert_eq!(
-                attribute.common.color_name().as_deref(),
+                attribute.common.color_name(),
                 Some(format!("BOOK132$COLOR{index}").as_str())
             );
             let handle = attribute

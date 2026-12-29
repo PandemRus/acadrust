@@ -862,7 +862,7 @@ impl CadDocument {
             raw(&data.raw_dwg_eed)
                 || data.records().iter().any(|record| record.application_name.trim().is_empty())
         };
-        self.entities().any(|entity| data(&entity.common().extended_data()))
+        self.entities().any(|entity| data(entity.common().extended_data()))
             || self.object_xdata.values().any(data)
             || self.eed_by_handle.values().any(|blocks| raw(blocks))
             || self.objects.values().any(|object| {

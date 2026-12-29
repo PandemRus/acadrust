@@ -4175,7 +4175,7 @@ impl CadDocument {
                     let style = self
                         .dim_styles
                         .get(&base.style_name)
-                        .map(|style| self.dim_style_in_effect(style, &base.common.extended_data()));
+                        .map(|style| self.dim_style_in_effect(style, base.common.extended_data()));
                     let mut parts =
                         crate::entities::modification::explode::explode_dimension_with_style(
                             dimension,

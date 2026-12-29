@@ -73,7 +73,7 @@ fn entity_color_book_identity_survives_dxf_roundtrip() {
     let common = roundtripped.get_entity(handle).expect("line").common();
 
     assert_eq!(common.color, Color::from_rgb(220, 100, 20));
-    assert_eq!(common.color_name().as_deref(), Some("Brand colors$Accent"));
+    assert_eq!(common.color_name(), Some("Brand colors$Accent"));
     assert_eq!(common.color_book_handle(), Some(book_handle));
 }
 

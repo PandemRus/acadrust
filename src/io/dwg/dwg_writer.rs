@@ -510,9 +510,9 @@ fn validate_xdata_sizes(document: &CadDocument) -> Result<()> {
             }
             _ => false,
         };
-        check(common.handle, &common.extended_data(), marked)?;
+        check(common.handle, common.extended_data(), marked)?;
         for part in crate::document::part_commons(entity) {
-            check(part.handle, &part.extended_data(), false)?;
+            check(part.handle, part.extended_data(), false)?;
         }
         for (handle, data) in crate::document::subentity_records(entity) {
             if let Some(data) = data {

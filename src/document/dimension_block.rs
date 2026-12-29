@@ -84,7 +84,7 @@ impl CadDocument {
             .and_then(|k| self.dim_styles.get(&format!("{}${k}", base.style_name)))
             .or_else(|| self.dim_styles.get(&base.style_name))
             .ok_or("the dimension's style is not in the drawing")?;
-        let mut style = self.dim_style_in_effect(style, &base.common.extended_data());
+        let mut style = self.dim_style_in_effect(style, base.common.extended_data());
         let fixed = self
             .text_styles
             .get(&style.dimtxsty)

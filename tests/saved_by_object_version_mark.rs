@@ -34,7 +34,7 @@ fn after_dwg(entity: EntityType, version: DxfVersion) -> Vec<XDataValue> {
     let handle = doc.add_entity(entity).unwrap();
     let back = through_dwg(&doc);
     let entity = back.get_entity(handle).expect("the entity");
-    acad(Some(&entity.common().extended_data()))
+    acad(Some(entity.common().extended_data()))
 }
 
 fn light() -> EntityType {
@@ -74,7 +74,7 @@ fn the_mark_goes_before_what_is_there_and_only_once() {
     let entity = twice.get_entity(handle).expect("the light");
     let mut wanted = mark();
     wanted.push(own);
-    assert_eq!(acad(Some(&entity.common().extended_data())), wanted);
+    assert_eq!(acad(Some(entity.common().extended_data())), wanted);
 }
 
 fn history(name: &str, version: DxfVersion) -> Vec<XDataValue> {
@@ -145,7 +145,7 @@ fn read_from_r2004() -> (CadDocument, [Handle; 3]) {
 
 fn acad_of(doc: &CadDocument, handle: Handle) -> Vec<XDataValue> {
     match doc.get_entity(handle) {
-        Some(entity) => acad(Some(&entity.common().extended_data())),
+        Some(entity) => acad(Some(entity.common().extended_data())),
         None => acad(doc.object_xdata.get(&handle)),
     }
 }

@@ -283,7 +283,7 @@ pub(crate) fn explode_dimension_measured(
     let overridden = style
         .cloned()
         .unwrap_or_else(DimStyle::standard)
-        .with_overrides(&common.extended_data());
+        .with_overrides(common.extended_data());
     let style = overridden.as_ref().or(style);
 
     // DIMCLRE, DIMCLRD and DIMCLRT, and DIMLWE and DIMLWD; ByBlock is the

@@ -12197,7 +12197,7 @@ impl<'a> SectionReader<'a> {
         let mut data = crate::classes::ToolsetEntity::from_parts(
             entity.dxf_name.clone(),
             cpp,
-            entity.common.graphic_data().as_deref(),
+            entity.common.graphic_data(),
         );
         data.raw_dxf_codes = entity.raw_dxf_codes.take();
         data.dwg_type_code = entity.dwg_type_code;
@@ -14043,7 +14043,7 @@ impl<'a> SectionReader<'a> {
         // R2007 to R2013 keep the column layout in ACAD extended data.
         if mtext.column_data.column_type == 0 {
             if let Some(columns) = MTextColumnData::from_acad_xdata(
-                &mtext.common.extended_data(),
+                mtext.common.extended_data(),
             ) {
                 mtext.column_data = columns;
             }
@@ -20672,7 +20672,7 @@ impl<'a> SectionReader<'a> {
                     }
                 }
                 if let Some((sections, guides, path)) =
-                    loft_reference_xdata(&surface.common.extended_data())
+                    loft_reference_xdata(surface.common.extended_data())
                 {
                     *cross_sections = sections;
                     *guide_curves = guides;

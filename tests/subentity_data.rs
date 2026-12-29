@@ -2034,8 +2034,8 @@ mod handle_sweep {
                         let common = &child.common;
                         check_child(
                             common.handle,
-                            &common.extended_data(),
-                            &common.reactors(),
+                            common.extended_data(),
+                            common.reactors(),
                             common.xdictionary_handle(),
                         );
                     }
@@ -2050,8 +2050,8 @@ mod handle_sweep {
                     {
                         check_child(
                             common.handle,
-                            &common.extended_data(),
-                            &common.reactors(),
+                            common.extended_data(),
+                            common.reactors(),
                             common.xdictionary_handle(),
                         );
                     }
@@ -2063,8 +2063,8 @@ mod handle_sweep {
                         assert_eq!(common.owner_handle, owner, "{case}: ATTRIB owner");
                         check_child(
                             common.handle,
-                            &common.extended_data(),
-                            &common.reactors(),
+                            common.extended_data(),
+                            common.reactors(),
                             common.xdictionary_handle(),
                         );
                     }

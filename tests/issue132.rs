@@ -148,7 +148,7 @@ fn entity_named_colors_survive_both_conversion_directions_and_reuse_objects() {
                 _ => None,
             }) {
                 assert_eq!(
-                    line.common.color_name().as_deref(),
+                    line.common.color_name(),
                     Some("MYBOOK$MYCOLOR"),
                     "{version:?}"
                 );

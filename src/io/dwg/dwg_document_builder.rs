@@ -3787,7 +3787,7 @@ impl DwgDocumentBuilder {
                     }
                 };
                 for_each_mut(&mut document.entities, |entity| {
-                    let records = decoded(&entity.common().extended_data());
+                    let records = decoded(entity.common().extended_data());
                     if !records.is_empty() {
                         attach(&mut std::sync::Arc::make_mut(entity).common_mut().extras_mut().extended_data, records);
                     }
@@ -3797,7 +3797,7 @@ impl DwgDocumentBuilder {
                         .any(|part| !part.extended_data().raw_dwg_eed.is_empty())
                     {
                         crate::document::for_each_part_common(std::sync::Arc::make_mut(entity), &mut |part| {
-                            let records = decoded(&part.extended_data());
+                            let records = decoded(part.extended_data());
                             attach(&mut part.extras_mut().extended_data, records);
                         });
                     }
@@ -3833,7 +3833,7 @@ impl DwgDocumentBuilder {
                     // R2007 to R2013 keep MTEXT columns in ACAD extended data.
                     let columns = match entity.as_ref() {
                         EntityType::MText(m) if m.column_data.column_type == 0 => {
-                            MTextColumnData::from_acad_xdata(&m.common.extended_data())
+                            MTextColumnData::from_acad_xdata(m.common.extended_data())
                         }
                         _ => None,
                     };
@@ -6465,7 +6465,7 @@ impl DwgDocumentBuilder {
                                 let mut data = crate::classes::ToolsetEntity::from_parts(
                                     name,
                                     cpp,
-                                    entity_common.graphic_data().as_deref(),
+                                    entity_common.graphic_data(),
                                 );
                                 data.dwg_type_code = type_code;
                                 data.dwg_handle_bits = reader.get_handle_bits();

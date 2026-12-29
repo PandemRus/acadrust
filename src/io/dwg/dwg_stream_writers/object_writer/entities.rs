@@ -342,10 +342,10 @@ impl<'a> DwgObjectWriter<'a> {
             c.linetype_scale,
             &c.linetype,
             &c.linetype_handle(),
-            &c.extended_data(),
-            &c.reactors(),
+            c.extended_data(),
+            c.reactors(),
             &c.xdictionary_handle(),
-            c.graphic_data().as_deref(),
+            c.graphic_data(),
             c.entity_mode,
             c.material_flags(),
             &c.material_handle(),
@@ -1036,7 +1036,7 @@ impl<'a> DwgObjectWriter<'a> {
         // from AutoCAD already holds that block and keeps it as it is.
         let column_xdata = (self.version.r2007_plus()
             && !self.version.r2018_plus(self.dxf_version)
-            && !MTextColumnData::in_acad_xdata(&e.common.extended_data()))
+            && !MTextColumnData::in_acad_xdata(e.common.extended_data()))
         .then(|| e.column_data.to_acad_xdata())
         .flatten();
         if let Some(columns) = column_xdata {
@@ -1501,10 +1501,10 @@ impl<'a> DwgObjectWriter<'a> {
             att.common.linetype_scale,
             &att.common.linetype,
             &att.common.linetype_handle(),
-            &att.common.extended_data(),
-            &att.common.reactors(),
+            att.common.extended_data(),
+            att.common.reactors(),
             &att.common.xdictionary_handle(),
-            att.common.graphic_data().as_deref(),
+            att.common.graphic_data(),
             att.common.entity_mode,
             att.common.material_flags(),
             &att.common.material_handle(),
@@ -2010,7 +2010,7 @@ impl<'a> DwgObjectWriter<'a> {
             .or_else(|| styles.get(&e.dimension_style_name))
             .map(|style| {
                 style
-                    .with_overrides(&e.common.extended_data())
+                    .with_overrides(e.common.extended_data())
                     .unwrap_or_else(|| style.clone())
             });
         let positive = |value: f64| value.is_finite() && value > 0.0;

@@ -111,7 +111,7 @@ impl ProxyGraphics {
 impl super::EntityCommon {
     /// Decode this entity's cached proxy graphics.
     pub fn proxy_graphics(&self) -> Option<ProxyGraphics> {
-        ProxyGraphics::decode(self.graphic_data().as_deref()?)
+        ProxyGraphics::decode(self.graphic_data()?)
     }
 
     /// Replace this entity's cached proxy graphics.

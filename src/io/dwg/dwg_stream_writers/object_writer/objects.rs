@@ -1254,7 +1254,7 @@ impl DwgObjectWriter<'_> {
             type_code,
             value.common.handle,
             value.common.owner_handle,
-            &value.common.reactors(),
+            value.common.reactors(),
             &value.common.xdictionary_handle(),
         );
         self.write_table_content(value);
@@ -1267,7 +1267,7 @@ impl DwgObjectWriter<'_> {
             type_code,
             value.common.handle,
             value.common.owner_handle,
-            &value.common.reactors(),
+            value.common.reactors(),
             &value.common.xdictionary_handle(),
         );
         self.write_table_content(value);

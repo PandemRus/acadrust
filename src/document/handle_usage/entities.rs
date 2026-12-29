@@ -64,7 +64,7 @@ fn common(c: &EntityCommon, u: &mut HandleUsage) -> Result<()> {
 
     u.optional(c.layer_handle);
     u.optional(c.linetype_handle());
-    u.refs(&c.reactors());
+    u.refs(c.reactors());
     u.optional(c.xdictionary_handle());
     u.protect(c.owner_handle);
     u.optional(c.color_book_handle());
@@ -73,7 +73,7 @@ fn common(c: &EntityCommon, u: &mut HandleUsage) -> Result<()> {
     u.optional(c.edge_visual_style_handle());
     u.optional(c.material_handle());
     u.optional(c.plotstyle_handle());
-    xdata(&c.extended_data(), u)
+    xdata(c.extended_data(), u)
 }
 fn subentity(data: Option<&SubentityData>, u: &mut HandleUsage) -> Result<()> {
     if let Some(SubentityData {
