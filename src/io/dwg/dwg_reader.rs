@@ -4016,12 +4016,12 @@ mod dwg_reader_tests {
         let sab = centred_sab();
         let mut document = crate::document::CadDocument::new();
         let solid = document
-            .add_entity(EntityType::Solid3D(Box::new(Solid3D::new())))
+            .add_entity(EntityType::Solid3D(Box::default()))
             .unwrap();
         let region = document
-            .add_entity(EntityType::Region(Box::new(Region::new())))
+            .add_entity(EntityType::Region(Box::default()))
             .unwrap();
-        let body = document.add_entity(EntityType::Body(Box::new(Body::new()))).unwrap();
+        let body = document.add_entity(EntityType::Body(Box::default())).unwrap();
         let handles = [solid, region, body];
         let blobs = handles.iter().map(|h| (h.value(), sab.clone())).collect();
         assert_eq!(
